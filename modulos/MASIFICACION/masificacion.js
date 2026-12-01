@@ -374,7 +374,10 @@
     if(marcadorProgramacionPlaneamiento){marcadorProgramacionPlaneamiento.remove();marcadorProgramacionPlaneamiento=null;}
     cerrarFichaInicialPlaneamiento();iniciarPlaneamientoSatcontrol();
     $('distritoPlaneamiento').value=proyecto.distrito;renderPlaneamientoDistrito();
-    $('abrirFichaPredioPlaneamiento').click();
+    // Abra la ficha consolidada directamente. Antes se disparaban dos visores
+    // distintos para el mismo clic y el visor antiguo podía sobrescribir la ficha
+    // completa recién renderizada.
+    reabrirFichaPredioPlaneamiento();
   };
   const iniciarPlaneamiento=()=>{const selector=$('distritoPlaneamiento');const distritos=[...new Set(ciudades.map(proyecto=>proyecto.distrito).filter(Boolean))].sort();selector.replaceChildren(new Option('Seleccione un distrito',''),...distritos.map(distrito=>new Option(distrito,distrito)));if(!mapaPlaneamiento){mapaPlaneamiento=L.map('mapaPlaneamiento',{zoomControl:true}).setView([-9.19,-75.02],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapaPlaneamiento);capaPlaneamientoDistritos=L.layerGroup().addTo(mapaPlaneamiento);capaPlaneamientoCumplidores=L.layerGroup().addTo(mapaPlaneamiento);ciudades.filter(proyecto=>proyecto.lat&&proyecto.lng).forEach(proyecto=>L.circleMarker([proyecto.lat,proyecto.lng],{radius:8,color:'#75d0e8',weight:2,fillColor:'#2869a5',fillOpacity:.9}).bindTooltip(proyecto.distrito||proyecto.nombre).on('click',()=>{selector.value=proyecto.distrito||'';renderPlaneamientoDistrito();}).addTo(capaPlaneamientoDistritos));selector.addEventListener('change',renderPlaneamientoDistrito);$('limpiarCumplidoresPlaneamiento').addEventListener('click',limpiarCumplidoresPlaneamiento);$('abrirFichaPredioPlaneamiento').addEventListener('click',()=>{const distrito=selector.value,requisitos=valoresRequisitosFicha(),promedio=Math.round(requisitos.reduce((a,b)=>a+b,0)/requisitos.length);$('tituloFichaPredio').textContent=`Predio candidato · ${distrito}`;$('subtituloFichaPredio').textContent=`Distrito ${distrito} · evaluación preliminar territorial`;$('datosFichaPredio').innerHTML=`<span>Código<strong>PLN-${distrito.slice(0,3).toUpperCase()}-001</strong></span><span>Distrito<strong>${distrito}</strong></span><span>Responsable<strong>FISE / SATCONTROL</strong></span><span>Fecha de corte<strong>${new Date().toLocaleDateString('es-PE')}</strong></span>`;$('requisitosFichaPredio').innerHTML=requisitosPlaneamiento.map(([nombre],i)=>`<article><span>${nombre}</span><b class="${requisitos[i]>=75?'cumple':'pendiente'}">${requisitos[i]>=75?'Cumple':'Pendiente'}</b></article>`).join('');$('cumplimientoFichaPredio').textContent=`${promedio}%`;$('donaFichaPredio').style.setProperty('--cumplimiento',`${promedio}%`);$('donaFichaPredio').querySelector('b').textContent=`${promedio}%`;vistaPlaneamientoMasificacion.querySelector('.planeamiento-contenido').hidden=true;$('fichaPredioPlaneamiento').hidden=false;});$('volverPlaneamiento').addEventListener('click',()=>{vistaPlaneamientoMasificacion.querySelector('.planeamiento-contenido').hidden=false;$('fichaPredioPlaneamiento').hidden=true;setTimeout(()=>mapaPlaneamiento.invalidateSize(),80);});$('programarPlaneamiento').addEventListener('click',()=>{modoProgramarPlaneamiento=!modoProgramarPlaneamiento;$('programarPlaneamiento').classList.toggle('activo',modoProgramarPlaneamiento);$('programarPlaneamiento').textContent=modoProgramarPlaneamiento?'✓ Seleccione un punto en el mapa':'＋ Programar nueva';});}renderPlaneamientoDistrito();setTimeout(()=>mapaPlaneamiento.invalidateSize(),80);};
   const iniciarPlaneamientoSatcontrol=()=>{
@@ -393,16 +396,6 @@
       mapaPlaneamiento.on('zoomend',actualizarLimitesPlaneamiento);
       selector.addEventListener('change',renderPlaneamientoDistrito);
       $('limpiarCumplidoresPlaneamiento').addEventListener('click',limpiarCumplidoresPlaneamiento);
-      $('abrirFichaPredioPlaneamiento').addEventListener('click',()=>{
-        const requisitos=valoresRequisitosFicha();
-        const promedio=Math.round(requisitos.reduce((a,b)=>a+b,0)/Math.max(1,requisitos.length));
-        $('requisitosFichaPredio').innerHTML=requisitosPlaneamiento.map(([nombre],i)=>`<article><span>${nombre}</span><b class="${requisitos[i]>=75?'cumple':'pendiente'}">${requisitos[i]>=75?'Cumple':'Pendiente'}</b></article>`).join('');
-        $('cumplimientoFichaPredio').textContent=`${promedio}%`;
-        $('donaFichaPredio').style.setProperty('--cumplimiento',`${promedio}%`);
-        $('donaFichaPredio').querySelector('b').textContent=`${promedio}%`;
-        vistaPlaneamientoMasificacion.querySelector('.planeamiento-contenido').hidden=true;
-        $('fichaPredioPlaneamiento').hidden=false;
-      });
       $('volverPlaneamiento').addEventListener('click',()=>{vistaPlaneamientoMasificacion.querySelector('.planeamiento-contenido').hidden=false;$('fichaPredioPlaneamiento').hidden=true;setTimeout(()=>mapaPlaneamiento.invalidateSize(),80);});
       $('programarPlaneamiento').addEventListener('click',()=>{modoProgramarPlaneamiento=!modoProgramarPlaneamiento;$('programarPlaneamiento').classList.toggle('activo',modoProgramarPlaneamiento);$('programarPlaneamiento').textContent=modoProgramarPlaneamiento?'✓ Seleccionar un punto':'＋ Programar nueva';$('ayudaPlaneamiento').textContent=modoProgramarPlaneamiento?'Seleccione un punto en el mapa para crear el proyecto.':'Seleccione un distrito o un punto del mapa para consultar su planeamiento.';});
       $('agregarPersonaPlaneamiento').addEventListener('click',agregarPersonaPlaneamiento);
@@ -430,6 +423,14 @@
     const responsable=String(proyecto?.responsableLider||'').trim();
     if(responsable&&responsable!=='-- Seleccione --')return responsable;
     return usuarioResponsableSistema();
+  };
+  // La ficha de un proyecto recién creado aún no tiene la evaluación inicial.
+  // Normalice el equipo antes de crearla, ya que el formulario lo guarda como
+  // arreglo y la ficha lo muestra como texto.
+  const equipoPropuestoPlaneamiento=proyecto=>{
+    const equipo=Array.isArray(proyecto?.equipo)?proyecto.equipo:[proyecto?.equipo];
+    const nombres=equipo.map(persona=>String(persona||'').trim()).filter(Boolean);
+    return nombres.length?nombres.join(', '):responsablePlaneamiento(proyecto);
   };
   const documentosPredeterminadosRequisitos=[
     [{nombre:'Partida registral vigente.pdf',tipo:'pdf'},{nombre:'Registro fotográfico del predio.jpg',tipo:'img'}],
@@ -579,6 +580,9 @@
     const distrito=$('distritoPlaneamiento').value,proyecto=proyectoPlaneamientoSeleccionado||proyectosPlaneamientoSatcontrol().find(item=>item.distrito===distrito);
     if(!distrito||!proyecto)return;
     proyectoPlaneamientoSeleccionado=proyecto;
+    fichaRequisitosEnEdicion=false;
+    $('fichaPredioPlaneamiento').classList.remove('editando-documentos');
+    $('editarFichaPredio').textContent='✎ Editar evaluación';
     vistaPlaneamientoMasificacion.querySelector('.planeamiento-contenido').hidden=true;
     $('fichaPredioPlaneamiento').hidden=false;
     setTimeout(()=>{sincronizarFichaProyectoPlaneamiento();actualizarFichaVisualPredio(proyecto);},0);
