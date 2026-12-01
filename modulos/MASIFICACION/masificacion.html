@@ -509,8 +509,8 @@
               <section class="datos-generales-contrato" aria-labelledby="tituloDatosGeneralesContrato">
                 <header><small>PARTES Y DATOS GENERALES</small></header>
                 <label>La entidad<select id="entidadContratoGeneral"><option value="">Seleccione la entidad</option><option>FISE</option><option>PETROPERÚ</option><option>Gobierno Regional / Local</option></select></label>
-                <label>Empresa especializada<select id="empresaEspecializadaGeneral"><option value="">Seleccione empresa especializada</option><option>NAGASCO S.A.C.</option><option>PA-FARMIN S.A.C.</option></select></label>
-                <label>Interventor<select id="interventorContratoGeneral"><option value="">Seleccione interventor</option><option>END Perú S.A.C.</option><option>OCA Global Perú</option></select></label>
+                <label>Empresa especializada<span class="selector-con-accion"><select id="empresaEspecializadaGeneral"><option value="">Seleccione empresa especializada</option><option>NAGASCO S.A.C.</option><option>PA-FARMIN S.A.C.</option></select><button class="boton-crear-actor-general" type="button" data-crear-actor-general="contratista">＋ Crear contratista</button></span></label>
+                <label>Interventor<span class="selector-con-accion"><select id="interventorContratoGeneral"><option value="">Seleccione interventor</option><option>END Perú S.A.C.</option><option>OCA Global Perú</option></select><button class="boton-crear-actor-general" type="button" data-crear-actor-general="interventor">＋ Crear interventor</button></span></label>
                 <label class="campo-ancho">Denominación de la licitación<input id="denominacionLicitacionGeneral" type="text" placeholder="Ingrese el nombre de la licitación"></label>
                 <label>Monto del servicio<span class="entrada-unidad-contractual"><input id="montoServicioGeneral" type="number" min="0" step="0.01" placeholder="0.00"><select id="monedaServicioGeneral" aria-label="Moneda del servicio"><option value="PEN">S/ Soles</option><option value="USD">US$ Dólares</option></select></span></label>
                 <label>Fecha de tipo de cambio<input id="fechaTipoCambioGeneral" type="date"></label>
@@ -575,6 +575,19 @@
             <button type="button" class="guardar-crear-proyecto" data-guardar-hoja>Guardar esta hoja</button>
           </div>
         </section>
+
+        <dialog class="modal-registro-actor-general" id="modalRegistroActorGeneral" aria-labelledby="tituloRegistroActorGeneral">
+          <header><div><small>GESTIÓN CONTRACTUAL</small><h2 id="tituloRegistroActorGeneral">Registrar contratista</h2><p>Complete los datos para incorporarlo al catálogo disponible.</p></div><button type="button" id="cerrarRegistroActorGeneral" aria-label="Cerrar">×</button></header>
+          <form id="formRegistroActorGeneral">
+            <div class="campos-registro-actor-general">
+              <label>Razón social<input id="registroActorNombre" required placeholder="Nombre o razón social"></label>
+              <label>RUC<input id="registroActorRuc" inputmode="numeric" placeholder="RUC de la empresa"></label>
+              <label>Correo<input id="registroActorCorreo" type="email" placeholder="correo@empresa.pe"></label>
+              <label>Dirección fiscal<input id="registroActorDireccion" placeholder="Dirección fiscal"></label>
+            </div>
+            <footer><button type="button" id="cancelarRegistroActorGeneral">Cancelar</button><button type="submit">Guardar registro</button></footer>
+          </form>
+        </dialog>
 
         <section class="tarjeta-crear-proyecto hoja-penalidades-proyecto" id="pasoPenalidadesProyecto" hidden>
           <header><h3>Penalidades</h3></header>
