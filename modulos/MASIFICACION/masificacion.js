@@ -1473,9 +1473,6 @@
   function alternarCapasGenerales(mostrar) {
     const capas=[
       [capaProyectos,true],
-      [capaManzanas,$('mostrarManzanas').checked],
-      [capaPredios,$('mostrarPredios').checked],
-      [capaInfluencia,$('mostrarInfluencia').checked],
       [capaGis,$('mostrarCapaCargada').checked]
     ];
     capas.forEach(([capa,activa])=>{
@@ -1491,6 +1488,7 @@
     $('resumenMasificacion').hidden=true;
     $('detalleBeneficiario').hidden=true;
     $('detalleProyecto').hidden=false;
+    $('accionesResumenGeneral').hidden=true;
     $('capasGenerales').hidden=true;
     $('capasProyecto').hidden=false;
     $('nombreCapasProyecto').textContent=`${p.codigo} · ${p.nombre}`;
@@ -1531,6 +1529,7 @@
     $('detalleBeneficiario').hidden=true;
     $('detalleSeleccion').hidden=true;
     $('detalleProyecto').hidden=false;
+    $('accionesResumenGeneral').hidden=true;
     $('detalleNombre').textContent=`${detalle.tipo} · ${detalle.codigo}`;
     const datos=[
       ['Proyecto',`${p.codigo} · ${p.nombre}`],
@@ -1707,7 +1706,7 @@
     seleccionMapa=[];
     registrosProyectoPosicionados=[];
     Object.values(capasContexto).forEach(c=>c.clearLayers());
-    $('detalleProyecto').hidden=true;$('detalleBeneficiario').hidden=true;$('resumenMasificacion').hidden=false;
+    $('detalleProyecto').hidden=true;$('detalleBeneficiario').hidden=true;$('resumenMasificacion').hidden=false;$('accionesResumenGeneral').hidden=false;
     $('capasProyecto').hidden=true;$('capasGenerales').hidden=false;
     alternarCapasGenerales(true);
     renderBarraProyectos();
@@ -1748,7 +1747,7 @@
   function limpiarSeleccion(){
     seleccionMapa=[];beneficiarioSeleccionadoMasificacion=null;
     puntosDibujo=[];centroCirculo=null;figuraTemporal=null;if(capaDibujo)capaDibujo.clearLayers();
-    $('detalleSeleccion').hidden=true;$('detalleProyecto').hidden=true;$('detalleBeneficiario').hidden=true;$('resumenMasificacion').hidden=false;
+    $('detalleSeleccion').hidden=true;$('detalleProyecto').hidden=true;$('detalleBeneficiario').hidden=true;$('resumenMasificacion').hidden=false;$('accionesResumenGeneral').hidden=false;
     $('panelDerecho').scrollTo({top:0,behavior:'smooth'});
   }
   function abrirAtributosPlano(elemento=null,latlng=null){
@@ -1864,17 +1863,6 @@
     });
     document.querySelectorAll('[data-panel-liquidacion]').forEach(panel=>panel.hidden=panel.dataset.panelLiquidacion!==nombre);
   }
-  function cambiarZonaExpediente(){
-    const nuevaZona=$('zonaAnalisisExpediente').value;
-    const zonaActual=$('zonaActualExpediente').textContent.trim();
-    if(nuevaZona===zonaActual)return;
-    $('zonaActualExpediente').textContent=nuevaZona;
-    $('faseZonaExpediente').textContent=`Análisis de ${nuevaZona.toLowerCase()}`;
-    const fila=document.createElement('tr');
-    fila.innerHTML=`<td>27/07/2026 · 12:10</td><td>Análisis territorial</td><td><b class="movimiento-actual">Cambio de ámbito</b></td><td>Renzo Vicente</td><td>Transición de ${zonaActual.toLowerCase()} a ${nuevaZona.toLowerCase()} registrada para continuar el análisis.</td>`;
-    $('auditoriaExpediente').prepend(fila);
-    $('totalMovimientosExpediente').textContent=String($('auditoriaExpediente').children.length);
-  }
   const historialTrazabilidad={
     1:{titulo:'1. Planificación',inicio:'01/07/2026',fin:'02/07/2026',usuario:'Renzo',anterior:'Registro',nuevo:'Planificación',estado:'Completado'},
     2:{titulo:'2. Registro de la agrupación',inicio:'03/07/2026',fin:'04/07/2026',usuario:'Renzo',anterior:'Planificación',nuevo:'Registro de la agrupación',estado:'Completado'},
@@ -1886,33 +1874,74 @@
     8:{titulo:'8. Liquidación',inicio:'Pendiente',fin:'Pendiente',usuario:'Sin asignar',anterior:'Ejecución de red',nuevo:'Liquidación',estado:'No completado'},
     9:{titulo:'9. Monitoreo',inicio:'Pendiente',fin:'Pendiente',usuario:'Sin asignar',anterior:'Liquidación',nuevo:'Monitoreo',estado:'No completado'}
   };
-  function renderHistorialFase(numero){
+  let proyectoTrazabilidadActual=null,faseTrazabilidadActual=1;
+  const nombresFasesTrazabilidad=Object.values(historialTrazabilidad).map(fase=>fase.titulo.replace(/^\d+\.\s*/,''));
+  function opcionesTrazabilidad(select,valores,inicial,seleccion=''){
+    const unicos=[...new Set(valores.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+    select.replaceChildren(new Option(inicial,''),...unicos.map(valor=>new Option(valor,valor)));
+    select.value=unicos.includes(seleccion)?seleccion:'';
+  }
+  function proyectosFiltradosTrazabilidad(){
+    const departamento=$('trazaDepartamento').value,provincia=$('trazaProvincia').value,distrito=$('trazaDistrito').value;
+    return ciudades.filter(proyecto=>(!departamento||proyecto.departamento===departamento)&&(!provincia||proyecto.provincia===provincia)&&(!distrito||proyecto.distrito===distrito));
+  }
+  function fasesTrazabilidadProyecto(proyecto){
+    const avance=Math.max(0,Math.min(100,Number(proyecto.avance)||0));
+    const faseActual=Math.max(1,Math.min(9,Math.ceil(avance/100*9)||1));
+    return nombresFasesTrazabilidad.map((nombre,indice)=>{
+      const numero=indice+1,completada=numero<faseActual,actual=numero===faseActual;
+      return {numero,nombre,estado:completada?'Completado':actual?'En curso':'Pendiente',clase:completada?'completada':actual?'actual':''};
+    });
+  }
+  function renderProyectosTrazabilidad(){
+    const contenedor=$('proyectosTrazabilidad'),proyectos=proyectosFiltradosTrazabilidad();
+    $('resumenFiltrosTrazabilidad').textContent=proyectos.length?`${proyectos.length} proyecto${proyectos.length===1?'':'s'} encontrado${proyectos.length===1?'':'s'} para la ubicación seleccionada.`:'No hay proyectos para la ubicación seleccionada.';
+    if(!proyectos.length){contenedor.innerHTML='<p class="proyectos-trazabilidad-vacio">Ajuste los filtros territoriales para consultar las fases de un proyecto.</p>';proyectoTrazabilidadActual=null;$('historialFaseBody').replaceChildren();$('tituloHistorialFase').textContent='Historial de fase';return;}
+    if(!proyectoTrazabilidadActual||!proyectos.some(proyecto=>proyecto.codigo===proyectoTrazabilidadActual.codigo))proyectoTrazabilidadActual=proyectos[0];
+    contenedor.innerHTML=proyectos.map(proyecto=>{
+      const seleccion=proyecto.codigo===proyectoTrazabilidadActual.codigo;
+      const fases=fasesTrazabilidadProyecto(proyecto);
+      return `<article class="proyecto-trazabilidad${seleccion?' seleccionado':''}"><header><div><small>${escapePlanificacion(proyecto.codigo)}</small><h3>${escapePlanificacion(proyecto.nombre)}</h3><p>${escapePlanificacion([proyecto.departamento,proyecto.provincia,proyecto.distrito].filter(Boolean).join(' · '))}</p></div><span>${escapePlanificacion(proyecto.estado||'Sin estado')}</span></header><div class="fases-proyecto-trazabilidad">${fases.map(fase=>`<button type="button" class="${fase.clase}${seleccion&&fase.numero===faseTrazabilidadActual?' activa':''}" data-traza-proyecto="${escapePlanificacion(proyecto.codigo)}" data-fase="${fase.numero}"><b>${fase.clase==='completada'?'✓':fase.numero}</b><span><strong>${fase.nombre}</strong><small>${fase.estado}</small></span></button>`).join('')}</div></article>`;
+    }).join('');
+    renderHistorialFase(faseTrazabilidadActual,proyectoTrazabilidadActual);
+  }
+  function sincronizarFiltrosTrazabilidad(desdeProyecto=false){
+    const departamento=$('trazaDepartamento'),provincia=$('trazaProvincia'),distrito=$('trazaDistrito');
+    const valores=desdeProyecto?{departamento:$('filtroDepartamento').value,provincia:$('filtroProvincia').value,distrito:$('filtroDistrito').value}:{departamento:departamento.value,provincia:provincia.value,distrito:distrito.value};
+    opcionesTrazabilidad(departamento,ciudades.map(proyecto=>proyecto.departamento),'Todos los departamentos',valores.departamento);
+    const porDepartamento=ciudades.filter(proyecto=>!departamento.value||proyecto.departamento===departamento.value);
+    opcionesTrazabilidad(provincia,porDepartamento.map(proyecto=>proyecto.provincia),'Todas las provincias',valores.provincia);
+    const porProvincia=porDepartamento.filter(proyecto=>!provincia.value||proyecto.provincia===provincia.value);
+    opcionesTrazabilidad(distrito,porProvincia.map(proyecto=>proyecto.distrito),'Todos los distritos',valores.distrito);
+    renderProyectosTrazabilidad();
+  }
+  function aplicarFiltrosProyectoDesdeTrazabilidad(){
+    $('filtroDepartamento').value=$('trazaDepartamento').value;
+    actualizarFiltros();
+    $('filtroProvincia').value=$('trazaProvincia').value;
+    actualizarFiltros();
+    $('filtroDistrito').value=$('trazaDistrito').value;
+    actualizar();
+    sincronizarFiltrosTrazabilidad();
+  }
+  function renderHistorialFase(numero,proyecto=proyectoTrazabilidadActual){
     const dato=historialTrazabilidad[numero]||historialTrazabilidad[1];
-    $('tituloHistorialFase').textContent=`Historial · ${dato.titulo}`;
+    $('tituloHistorialFase').textContent=`Historial · ${proyecto?.codigo||'Proyecto'} · ${dato.titulo}`;
     const fila=document.createElement('tr');
     fila.innerHTML=`<td>${dato.inicio}</td><td>${dato.fin}</td><td>${dato.usuario}</td><td>${dato.anterior}</td><td>${dato.nuevo}</td><td><select class="estado-historial"><option ${dato.estado==='Completado'?'selected':''}>Completado</option><option ${dato.estado==='En curso'?'selected':''}>En curso</option><option ${dato.estado==='No completado'?'selected':''}>No completado</option></select></td><td><div class="acciones-historial"><button data-accion-historial="editar" title="Editar">✎</button><button class="eliminar" data-accion-historial="eliminar" title="Eliminar">⌫</button><button data-accion-historial="adjuntar" title="Adjuntar PDF">⇧</button></div></td>`;
     $('historialFaseBody').replaceChildren(fila);
   }
   function inicializarTrazabilidad(){
-    renderHistorialFase(1);
-    $('fasesTrazabilidad').addEventListener('click',e=>{
-      const fase=e.target.closest('[data-fase]');if(!fase)return;
-      document.querySelectorAll('#fasesTrazabilidad [data-fase]').forEach(x=>x.classList.toggle('activa',x===fase));
-      renderHistorialFase(Number(fase.dataset.fase));
-    });
-    $('registrarExpediente').addEventListener('click',()=>{
-      $('nuevoExpCodigo').value=$('trazaCodigo').value;
-      $('nuevoExpTipo').value=$('trazaTipo').value;
-      $('nuevoExpZona').value=$('trazaZona').value;
-      $('formularioExpediente').hidden=false;
-      $('formularioExpediente').scrollIntoView({behavior:'smooth',block:'nearest'});
-    });
-    $('cerrarFormularioExpediente').addEventListener('click',()=>{$('formularioExpediente').hidden=true;});
-    $('documentoExpediente').addEventListener('change',e=>{$('nombreDocumentoExpediente').textContent=e.target.files[0]?.name||'Ningún PDF seleccionado';});
-    $('guardarExpediente').addEventListener('click',()=>{
-      $('trazaCodigo').value=$('nuevoExpCodigo').value||'FISE-2026-001';
-      $('estadoFormularioExpediente').textContent=`Expediente ${$('trazaCodigo').value} guardado correctamente en la maqueta.`;
-      setTimeout(()=>{$('formularioExpediente').hidden=true;$('estadoFormularioExpediente').textContent='';},900);
+    sincronizarFiltrosTrazabilidad(true);
+    ['trazaDepartamento','trazaProvincia','trazaDistrito'].forEach((id,indice)=>$(id).addEventListener('change',()=>{
+      if(indice<2){const dependientes=['trazaProvincia','trazaDistrito'];dependientes.slice(indice).forEach(dependiente=>$(dependiente).value='');}
+      aplicarFiltrosProyectoDesdeTrazabilidad();
+    }));
+    $('proyectosTrazabilidad').addEventListener('click',e=>{
+      const fase=e.target.closest('[data-traza-proyecto]');if(!fase)return;
+      proyectoTrazabilidadActual=ciudades.find(proyecto=>proyecto.codigo===fase.dataset.trazaProyecto)||proyectoTrazabilidadActual;
+      faseTrazabilidadActual=Number(fase.dataset.fase);
+      renderProyectosTrazabilidad();
     });
     $('historialFaseBody').addEventListener('click',e=>{
       const boton=e.target.closest('[data-accion-historial]');if(!boton)return;
@@ -1931,9 +1960,9 @@
       if(boton){boton.textContent='✓';boton.title=`Adjunto: ${nombre}`;}
     });
     $('exportarAuditoriaTraza').addEventListener('click',()=>{
-      const filas=Object.values(historialTrazabilidad).map(x=>[x.inicio,x.fin,x.usuario,x.anterior,x.nuevo,x.estado].join(';'));
-      const blob=new Blob([`Inicio;Fin;Usuario;Estado anterior;Nuevo estado;Estado\n${filas.join('\n')}`],{type:'text/csv;charset=utf-8'});
-      const enlace=document.createElement('a');enlace.href=URL.createObjectURL(blob);enlace.download='auditoria-trazabilidad-FISE-2026-001.csv';enlace.click();setTimeout(()=>URL.revokeObjectURL(enlace.href),500);
+      const filas=proyectosFiltradosTrazabilidad().flatMap(proyecto=>fasesTrazabilidadProyecto(proyecto).map(fase=>[proyecto.codigo,proyecto.nombre,proyecto.departamento,proyecto.provincia,proyecto.distrito,fase.numero,fase.nombre,fase.estado].join(';')));
+      const blob=new Blob([`Código;Proyecto;Departamento;Provincia;Distrito;N.° fase;Fase;Estado\n${filas.join('\n')}`],{type:'text/csv;charset=utf-8'});
+      const enlace=document.createElement('a');enlace.href=URL.createObjectURL(blob);enlace.download='auditoria-trazabilidad-proyectos.csv';enlace.click();setTimeout(()=>URL.revokeObjectURL(enlace.href),500);
     });
   }
   function datosLiquidacionProyecto(proyecto){
@@ -2199,42 +2228,8 @@
     asignarResumen('scPsrEjecucion',formatearCantidad(sumarComponente('ejecucion','psr')));asignarResumen('scPsrInstaladas',formatearCantidad(sumarComponente('instalada','psr')));asignarResumen('scPsrLiquidadas',formatearCantidad(sumarComponente('liquidada','psr')));
     asignarResumen('scRedesEjecucion',formatearKm(sumarComponente('ejecucion','redes')));asignarResumen('scRedesInstaladas',formatearKm(sumarComponente('instalada','redes')));asignarResumen('scRedesLiquidadas',formatearKm(sumarComponente('liquidada','redes')));
     asignarResumen('scTcEjecucion',formatearCantidad(sumarComponente('ejecucion','conexiones')));asignarResumen('scTcInstaladas',formatearCantidad(sumarComponente('instalada','conexiones')));asignarResumen('scTcLiquidadas',formatearCantidad(sumarComponente('liquidada','conexiones')));
-    asignarResumen('scBeneficiariosPotenciales',totalConcesionario.toLocaleString('es-PE'));
-    $('kpiResidenciales').textContent=totalPredios.toLocaleString('es-PE');
-    $('kpiConcesionario').textContent=totalConcesionario.toLocaleString('es-PE');
-    $('kpiManzanas').textContent=totalManzanas;
-    $('kpiCobertura').textContent=(datos.length?Math.round(datos.reduce((s,x)=>s+x.avance,0)/datos.length):0)+'%';
     $('listaAvance').replaceChildren(...datos.slice(0,6).map(p=>{const d=document.createElement('div');d.className='avance-item';d.innerHTML=`<span>${p.distrito}</span><span class="barra-avance"><i style="width:${p.avance}%"></i></span><b>${p.avance}%</b>`;return d;}));
     renderBarraProyectos();
-  }
-
-  function calcularPotencial() {
-    const proyectos=filtrados();
-    const filas=proyectos.slice(0,8).map((p,i)=>{
-      const manzanas=3+(i%4),predios=manzanas*(18+(i%5)*3),cobertura=Math.round(predios*(.72+(i%3)*.06)),concesionario=Math.max(3,Math.round(predios*(.16+(i%2)*.04)));
-      return {manzana:`${p.codigo} · MZ-${String(i+1).padStart(2,'0')}`,predios,cobertura,concesionario,potenciales:Math.round(cobertura+concesionario*.72)};
-    });
-    return {
-      filas,
-      predios:filas.reduce((s,f)=>s+f.predios,0),
-      residenciales:filas.reduce((s,f)=>s+f.cobertura,0),
-      concesionario:filas.reduce((s,f)=>s+f.concesionario,0),
-      potenciales:filas.reduce((s,f)=>s+f.potenciales,0)
-    };
-  }
-
-  function abrirModalPotencial() {
-    const resumen=calcularPotencial();
-    $('kpiPrediosAnalizados').textContent=resumen.predios.toLocaleString('es-PE');
-    $('kpiResidenciales').textContent=resumen.residenciales.toLocaleString('es-PE');
-    $('kpiConcesionario').textContent=resumen.concesionario.toLocaleString('es-PE');
-    $('kpiPotenciales').textContent=resumen.potenciales.toLocaleString('es-PE');
-    $('tablaPotencial').replaceChildren(...resumen.filas.map(f=>{
-      const tr=document.createElement('tr');
-      [f.manzana,f.predios,f.cobertura,f.concesionario,f.potenciales].forEach(valor=>{const td=document.createElement('td');td.textContent=valor;tr.append(td);});
-      return tr;
-    }));
-    $('modalPotencial').showModal();
   }
 
   function detalleReporteProyecto(proyecto) {
@@ -2302,7 +2297,6 @@
     $('alcanceExportacionMasificacion').textContent=resultado.alcance;
     $('cantidadExportacionMasificacion').textContent=datosExportacionActual.length.toLocaleString('es-PE');
     $('descripcionExportacionMasificacion').textContent=`${resultado.alcance}. El reporte incluirá datos principales, avances de Red/PCR/TDC y liquidación para ${datosExportacionActual.length} registro(s).`;
-    if($('modalPotencial').open)$('modalPotencial').close();
     $('modalExportacionMasificacion').showModal();
   }
 
@@ -4260,12 +4254,10 @@
     document.querySelectorAll('input[name="mapaBase"]').forEach(r=>r.addEventListener('change',()=>{mapa.removeLayer(capaBase);capaBase=bases[r.value].addTo(mapa);capaBase.bringToBack();}));
     document.querySelectorAll('[data-estado]').forEach(c=>c.addEventListener('change',()=>{c.checked?estadosVisibles.add(c.dataset.estado):estadosVisibles.delete(c.dataset.estado);actualizar();}));
     $('mostrarCapaCargada').addEventListener('change',e=>{if(!capaGis)return;e.target.checked?capaGis.addTo(mapa):mapa.removeLayer(capaGis);});
-    [['mostrarManzanas',()=>capaManzanas],['mostrarPredios',()=>capaPredios],['mostrarInfluencia',()=>capaInfluencia]].forEach(([id,capa])=>$(id).addEventListener('change',e=>e.target.checked?capa().addTo(mapa):mapa.removeLayer(capa())));
     document.querySelectorAll('[data-capa-proyecto]').forEach(control=>control.addEventListener('change',()=>{const capa=capasContexto[control.dataset.capaProyecto];control.checked?capa.addTo(mapa):mapa.removeLayer(capa);}));
     document.querySelectorAll('[data-filtro-estrato]').forEach(boton=>boton.addEventListener('click',()=>aplicarFiltroEstratos(boton.dataset.filtroEstrato)));
-    $('abrirPotencial').addEventListener('click',abrirModalPotencial);
     inicializarTrazabilidad();
-    $('abrirTrazabilidad').addEventListener('click',()=>$('modalTrazabilidad').showModal());
+    $('abrirTrazabilidad').addEventListener('click',()=>{sincronizarFiltrosTrazabilidad(true);$('modalTrazabilidad').showModal();});
     async function generarInformeConPlantilla(datos) {
       let marco=$('generadorIsoNativo');
       if(!marco){
@@ -4339,7 +4331,6 @@
     $('exportarSupervisionCsv')?.addEventListener('click',exportarSupervisionCsv);
     $('exportarSupervisionPdf')?.addEventListener('click',exportarSupervisionPdf);
     $('abrirExportacionMasificacion').addEventListener('click',abrirModalExportacion);
-    $('exportarPotencial').addEventListener('click',abrirModalExportacion);
     $('confirmarExportacionMasificacion').addEventListener('click',confirmarExportacionMasificacion);
     const abrirCrearProyecto=()=>{
       poblarUbicacionesProyecto();
@@ -4809,6 +4800,7 @@
     ['filtroProyecto','filtroDepartamento','filtroProvincia','filtroDistrito','filtroEstado'].forEach(id=>$(id).addEventListener('change',()=>{
       if(id==='filtroDepartamento'||id==='filtroProvincia')actualizarFiltros();
       actualizar();
+      if(['filtroDepartamento','filtroProvincia','filtroDistrito'].includes(id)&&$('modalTrazabilidad').open)sincronizarFiltrosTrazabilidad(true);
       if(id==='filtroProyecto'&&$('filtroProyecto').value){
         const proyecto=ciudades.find(p=>`${p.codigo} · ${p.nombre}`===$('filtroProyecto').value);
         if(proyecto)mostrarDetalle(proyecto);
@@ -4891,7 +4883,6 @@
     });
     $('grupoHerramientas').addEventListener('pointerup',()=>arrastreHerramientas=null);
     $('grupoHerramientas').addEventListener('pointercancel',()=>arrastreHerramientas=null);
-    $('cambiarZonaExpediente').addEventListener('click',cambiarZonaExpediente);
     const formularioNcPetroperu=$('formularioNcPetroperu'),archivoNcPetroperu=$('archivoNcPetroperu');let urlArchivoNcPetroperu='';
     const claveFormularioNcPetroperu='masificacion.formulario-nc-petroperu.v1';
     const restaurarFormularioNcPetroperu=()=>{try{const datos=JSON.parse(localStorage.getItem(claveFormularioNcPetroperu)||'{}');Object.entries(datos).forEach(([nombre,valor])=>{const controles=[...formularioNcPetroperu.querySelectorAll(`[name="${CSS.escape(nombre)}"]`)];controles.forEach(control=>{if(control.type==='checkbox'||control.type==='radio')control.checked=Array.isArray(valor)?valor.includes(control.value):valor===control.value;else control.value=valor;});});}catch{}};

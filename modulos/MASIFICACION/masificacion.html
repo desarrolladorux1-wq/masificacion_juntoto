@@ -129,11 +129,6 @@
                 <label><input type="checkbox" data-estado="Proyectada" checked><i class="proyectada"></i>Red proyectada</label>
                 <label><input type="checkbox" data-estado="En ejecución" checked><i class="ejecucion"></i>Red en ejecución</label>
                 <label><input type="checkbox" data-estado="Instalada" checked><i class="instalada"></i>Red instalada</label>
-                <hr>
-                <strong>Beneficiarios potenciales</strong>
-                <label><input id="mostrarManzanas" type="checkbox" checked>Manzanas abastecidas</label>
-                <label><input id="mostrarPredios" type="checkbox" checked>Unidades prediales</label>
-                <label><input id="mostrarInfluencia" type="checkbox" checked>Áreas de influencia</label>
                 <label><input id="mostrarCapaCargada" type="checkbox" checked>Capas GIS cargadas</label>
               </div>
               <div class="grupo-capas capas-proyecto" id="capasProyecto" hidden>
@@ -172,7 +167,6 @@
               <header class="resumen-cabecera"><small>RESUMEN GENERAL</small><h2>Información general</h2><p>Consolidado nacional de proyectos y componentes de masificación.</p></header>
               <section class="consolidado-satcontrol" aria-label="Información general de proyectos y componentes">
                 <article class="resumen-total-proyectos"><span>PROYECTOS</span><strong id="scProyectosTotal">0</strong><small><b id="scProyectosEjecucion">0</b> en ejecución · <b id="scProyectosInstalados">0</b> instalados · <b id="scProyectosLiquidados">0</b> liquidados</small></article>
-                <article class="resumen-beneficiarios-potenciales"><span>TOTAL ESTIMADO DE BENEFICIARIOS POTENCIALES</span><strong id="scBeneficiariosPotenciales">0</strong><small>Proyección consolidada para los proyectos visibles.</small></article>
                 <article><header><span>INFORMACIÓN DE PSR</span><small>Plantas</small></header><div><p><b>En ejecución</b><strong id="scPsrEjecucion">0</strong></p><p><b>Instaladas</b><strong id="scPsrInstaladas">0</strong></p><p><b>Liquidadas</b><strong id="scPsrLiquidadas">0</strong></p></div></article>
                 <article><header><span>REDES DE DISTRIBUCIÓN</span><small>Kilómetros</small></header><div><p><b>En ejecución</b><strong id="scRedesEjecucion">0 km</strong></p><p><b>Instaladas</b><strong id="scRedesInstaladas">0 km</strong></p><p><b>Liquidadas</b><strong id="scRedesLiquidadas">0 km</strong></p></div></article>
                 <article><header><span>TUBERÍAS DE CONEXIÓN</span><small>Suministros</small></header><div><p><b>En ejecución</b><strong id="scTcEjecucion">0</strong></p><p><b>Instaladas</b><strong id="scTcInstaladas">0</strong></p><p><b>Liquidadas</b><strong id="scTcLiquidadas">0</strong></p></div></article>
@@ -198,6 +192,23 @@
                 <span class="encabezado-avance-periodos"><span><h3>Avance del proyecto por periodo</h3><p>Calculado desde el cronograma · haga clic para verlo</p></span><b>Ver cronograma <i aria-hidden="true">›</i></b></span>
                 <div id="listaAvanceProyecto"></div>
               </button>
+              <section class="acciones-resumen-masificacion acciones-informes-proyecto" aria-label="Informes del proyecto seleccionado">
+                <button class="accion-resumen supervision" id="abrirInformeDiarioSupervision" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4H7zM5 5H3v16h18V5h-2"/><path d="M7 11h10M7 15h7M7 19h5"/></svg>
+                  <span><strong>Informe diario IDT</strong><small>Completar formulario y generar PDF diario</small></span>
+                  <b aria-hidden="true">›</b>
+                </button>
+                <button class="accion-resumen supervision" id="abrirInformeSemanalSupervision" type="button">
+                  <svg viewBox="0 0 24" aria-hidden="true"><path d="M7 3h10v4H7zM5 5H3v16h18V5h-2"/><path d="M7 11h10M7 15h7M7 19h5"/></svg>
+                  <span><strong>Informe semanal ISO</strong><small>Completar formulario y generar PDF semanal</small></span>
+                  <b aria-hidden="true">›</b>
+                </button>
+                <button class="accion-resumen supervision" id="abrirInformesSupervision" type="button">
+                  <svg viewBox="0 0 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                  <span><strong>Calendario de informes</strong><small>Consultar programación diaria y semanal</small></span>
+                  <b aria-hidden="true">›</b>
+                </button>
+              </section>
             </section>
             <section class="detalle-proyecto detalle-beneficiario" id="detalleBeneficiario" hidden>
               <header><div class="titulo-detalle-proyecto"><span class="icono-detalle-proyecto beneficiario" id="iconoBeneficiarioDetalle" aria-hidden="true">●</span><div><small id="tipoBeneficiarioDetalle">BENEFICIARIO POTENCIAL</small><h2 id="nombreBeneficiario">—</h2><p>Unidad residencial dentro del área de influencia.</p></div></div><button id="cerrarBeneficiario" type="button" aria-label="Volver al proyecto">←</button></header>
@@ -208,30 +219,10 @@
               <header><div><small>SELECCIÓN EN EL MAPA</small><h2 id="tituloSeleccion">Registros seleccionados</h2><p id="resumenSeleccion">—</p></div><button id="limpiarSeleccion" type="button">Limpiar</button></header>
               <div class="lista-seleccion" id="listaSeleccion"></div>
             </section>
-            <div class="acciones-resumen-masificacion">
-              <button class="accion-resumen principal" id="abrirPotencial" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V8l8-4 8 4v11"/><path d="M8 19v-6h8v6M3 19h18"/></svg>
-                <span><strong>Beneficiarios potenciales</strong><small>Ver cruce espacial y predios abastecidos</small></span>
-                <b aria-hidden="true">›</b>
-              </button>
+            <div class="acciones-resumen-masificacion" id="accionesResumenGeneral">
               <button class="accion-resumen trazabilidad" id="abrirTrazabilidad" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M7 6v12M17 6v12M7 10h10M7 14h10"/><circle cx="7" cy="6" r="2"/><circle cx="17" cy="10" r="2"/><circle cx="7" cy="14" r="2"/><circle cx="17" cy="18" r="2"/></svg>
                 <span><strong>Trazabilidad de expedientes</strong><small>Consultar las nueve fases y su historial</small></span>
-                <b aria-hidden="true">›</b>
-              </button>
-              <button class="accion-resumen supervision" id="abrirInformeDiarioSupervision" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4H7zM5 5H3v16h18V5h-2"/><path d="M7 11h10M7 15h7M7 19h5"/></svg>
-                <span><strong>Informe diario IDT</strong><small>Completar formulario y generar PDF diario</small></span>
-                <b aria-hidden="true">›</b>
-              </button>
-              <button class="accion-resumen supervision" id="abrirInformeSemanalSupervision" type="button">
-                <svg viewBox="0 0 24" aria-hidden="true"><path d="M7 3h10v4H7zM5 5H3v16h18V5h-2"/><path d="M7 11h10M7 15h7M7 19h5"/></svg>
-                <span><strong>Informe semanal ISO</strong><small>Completar formulario y generar PDF semanal</small></span>
-                <b aria-hidden="true">›</b>
-              </button>
-              <button class="accion-resumen supervision" id="abrirInformesSupervision" type="button">
-                <svg viewBox="0 0 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-                <span><strong>Calendario de informes</strong><small>Consultar programación diaria y semanal</small></span>
                 <b aria-hidden="true">›</b>
               </button>
               <button class="accion-resumen" id="abrirExportacionMasificacion" type="button">
@@ -422,33 +413,6 @@
       <p class="estado-subir-capa" id="mensajeSubirCapa">La capa se visualizará e indexará en el mapa al cargarla.</p>
     </div>
     <footer><button type="button" class="cancelar-capa" id="cancelarSubirCapa">Cancelar</button><button type="button" class="cargar-capa" id="cargarCapa">Cargar capa</button></footer>
-  </dialog>
-
-  <dialog class="modal-masificacion modal-potencial-masificacion" id="modalPotencial" aria-labelledby="tituloPotencial">
-    <header>
-      <div><small>CRUCE ESPACIAL</small><h2 id="tituloPotencial">Identificación de beneficiarios potenciales</h2><p>Red FISE, manzanas abastecidas y unidades prediales dentro del área de influencia.</p></div>
-      <button type="button" data-cerrar-modal="modalPotencial" aria-label="Cerrar">×</button>
-    </header>
-    <div class="modal-cuerpo">
-      <div class="metricas-modal-potencial">
-        <article><span>Predios analizados</span><strong id="kpiPrediosAnalizados">0</strong></article>
-        <article><span>Residenciales</span><strong id="kpiResidenciales">0</strong></article>
-        <article><span>Proyección concesionario</span><strong id="kpiConcesionario">0</strong></article>
-        <article><span>Potenciales únicos</span><strong id="kpiPotenciales">0</strong></article>
-        <span id="kpiManzanas" hidden>0</span><span id="kpiCobertura" hidden>0%</span>
-      </div>
-      <div class="tabla-modal tabla-potencial">
-        <table>
-          <thead><tr><th>Manzana</th><th>Predios</th><th>Con cobertura FISE</th><th>Proyección concesionario</th><th>Beneficiarios potenciales</th></tr></thead>
-          <tbody id="tablaPotencial"></tbody>
-        </table>
-      </div>
-      <p class="metodologia-potencial">Metodología: intersección de áreas de influencia de la red con unidades prediales; se eliminan duplicados entre viviendas existentes y proyecciones de la concesionaria.</p>
-    </div>
-    <footer class="pie-modal-potencial">
-      <button type="button" data-cerrar-modal="modalPotencial">Cerrar</button>
-      <button type="button" id="exportarPotencial">Exportar potencial de abastecimiento</button>
-    </footer>
   </dialog>
 
   <dialog class="modal-masificacion modal-exportar-masificacion" id="modalExportacionMasificacion" aria-labelledby="tituloExportacionMasificacion">
@@ -999,28 +963,14 @@
     </div>
     <section class="modal-cuerpo panel-liquidacion trazabilidad-expediente" data-panel-liquidacion="trazabilidad" hidden>
       <div class="cabecera-trazabilidad">
-        <div><small>EXPEDIENTE</small><h3>I-10512-2024</h3><p>Liquidación Parcial FISE · Redes · AGRUPACIÓN 1</p></div>
+        <div><small>TRAZABILIDAD DEL PROYECTO</small><h3>Fases de ejecución</h3><p>La consulta territorial se realiza desde los filtros de departamento, provincia y distrito del tablero.</p></div>
         <div class="estado-expediente"><span>Fase actual</span><strong>Evaluación técnica</strong><small>5 de 9 fases</small></div>
-      </div>
-      <div class="trazabilidad-controles">
-        <label>Tipo de expediente<select><option>Planificación</option><option>Liquidación</option><option>Monitoreo</option></select></label>
-        <label>Zona de análisis<select><option>Zona concesionada</option><option>Zona no concesionada</option></select></label>
-        <label>Expediente<input value="FISE-2026-001" aria-label="Código del expediente"></label>
-        <button type="button">Registrar expediente</button>
-        <button class="secundario" type="button">Exportar auditoría</button>
-      </div>
-      <div class="transicion-zona">
-        <div><small>ANÁLISIS TERRITORIAL</small><strong id="zonaActualExpediente">Zona concesionada</strong><p>La trazabilidad conserva el historial cuando cambia el ámbito de análisis.</p></div>
-        <label>Continuar análisis en
-          <select id="zonaAnalisisExpediente"><option>Zona concesionada</option><option>Zona no concesionada</option></select>
-        </label>
-        <button id="cambiarZonaExpediente" type="button">Aplicar transición</button>
       </div>
       <div class="flujo-expediente" aria-label="Flujograma de nueve fases">
         <article class="completada"><b>1</b><span><strong>Planificación</strong><small>Completada · 02/07/2026</small></span></article>
         <article class="completada"><b>2</b><span><strong>Registro</strong><small>Completada · 04/07/2026</small></span></article>
         <article class="completada"><b>3</b><span><strong>Validación documental</strong><small>Completada · 06/07/2026</small></span></article>
-        <article class="completada"><b>4</b><span><strong id="faseZonaExpediente">Análisis de zona concesionada</strong><small>Completada · 10/07/2026</small></span></article>
+        <article class="completada"><b>4</b><span><strong>Evaluación territorial</strong><small>Completada · 10/07/2026</small></span></article>
         <article class="actual"><b>5</b><span><strong>Evaluación técnica</strong><small>En curso · Responsable técnico</small></span></article>
         <article><b>6</b><span><strong>Evaluación económica</strong><small>Pendiente</small></span></article>
         <article><b>7</b><span><strong>Evaluación legal</strong><small>Pendiente</small></span></article>
@@ -1047,41 +997,16 @@
   </dialog>
 
   <dialog class="modal-masificacion modal-trazabilidad" id="modalTrazabilidad">
-    <header><div><h2>Trazabilidad desde registros de expedientes</h2><p>Consulte un expediente existente o registre uno nuevo; seleccione cada fase para revisar su historial.</p></div><button type="button" data-cerrar-modal="modalTrazabilidad">×</button></header>
+    <header><div><h2>Trazabilidad de proyectos</h2><p>Filtre por ubicación para consultar las fases de los proyectos. Los filtros se sincronizan con el tablero del proyecto.</p></div><button type="button" data-cerrar-modal="modalTrazabilidad">×</button></header>
     <div class="contenido-trazabilidad" id="contenidoTrazabilidad">
       <div class="trazabilidad-controles">
-        <label>Tipo de expediente<select id="trazaTipo"><option>Planificación</option><option>Liquidación</option><option>Monitoreo</option></select></label>
-        <label>Zona de análisis<select id="trazaZona"><option>Zona concesionada</option><option>Zona no concesionada</option></select></label>
-        <label>Expediente<input id="trazaCodigo" value="FISE-2026-001"></label>
-        <button id="registrarExpediente" type="button">Registrar expediente</button>
+        <label>Departamento<select id="trazaDepartamento" aria-label="Filtrar trazabilidad por departamento"></select></label>
+        <label>Provincia<select id="trazaProvincia" aria-label="Filtrar trazabilidad por provincia"></select></label>
+        <label>Distrito<select id="trazaDistrito" aria-label="Filtrar trazabilidad por distrito"></select></label>
         <button class="secundario" id="exportarAuditoriaTraza" type="button">Exportar auditoría</button>
       </div>
-      <section class="formulario-expediente" id="formularioExpediente" hidden>
-        <header><div><h3>Generar nuevo expediente</h3><p>No existe información previa. Complete los campos y guarde el expediente.</p></div><button id="cerrarFormularioExpediente" type="button" aria-label="Cerrar formulario">×</button></header>
-        <div class="campos-expediente">
-          <label>Código<input id="nuevoExpCodigo" value="FISE-2026-001"></label>
-          <label>Tipo<select id="nuevoExpTipo"><option>Planificación</option><option>Liquidación</option><option>Monitoreo</option></select></label>
-          <label>Zona<select id="nuevoExpZona"><option>Zona concesionada</option><option>Zona no concesionada</option></select></label>
-          <label>Fecha inicial<input type="date" value="2026-07-01"></label>
-          <label>Fecha final<input type="date" value="2026-07-02"></label>
-          <label>Usuario<input value="Renzo"></label>
-          <label>Estado<select><option>No completado</option><option>En curso</option><option>Completado</option></select></label>
-          <label class="campo-documento">Documento PDF<input id="documentoExpediente" type="file" accept="application/pdf"><small id="nombreDocumentoExpediente">Ningún PDF seleccionado</small></label>
-          <button id="guardarExpediente" type="button">Guardar expediente</button>
-        </div>
-        <p class="estado-formulario-expediente" id="estadoFormularioExpediente"></p>
-      </section>
-      <div class="flujo-expediente flujo-expediente-interactivo" id="fasesTrazabilidad" aria-label="Flujograma de nueve fases">
-        <article class="completada activa" data-fase="1"><b>✓</b><span><strong>1. Planificación</strong><small>Completado · Inicio: 01/07/2026 · Fin: 02/07/2026</small></span></article>
-        <article class="completada" data-fase="2"><b>✓</b><span><strong>2. Registro de la agrupación</strong><small>Completado · Inicio: 03/07/2026 · Fin: 04/07/2026</small></span></article>
-        <article class="completada" data-fase="3"><b>✓</b><span><strong>3. Evaluación GIS</strong><small>Completado · Inicio: 05/07/2026 · Fin: 07/07/2026</small></span></article>
-        <article class="completada" data-fase="4"><b>✓</b><span><strong>4. Validación técnica</strong><small>Completado · Inicio: 08/07/2026 · Fin: 10/07/2026</small></span></article>
-        <article class="completada" data-fase="5"><b>✓</b><span><strong>5. Validación concesionaria</strong><small>Completado · Inicio: 11/07/2026 · Fin: 14/07/2026</small></span></article>
-        <article class="actual" data-fase="6"><b>6</b><span><strong>6. Programación de obra</strong><small>Avance no completado · Responsable: Operaciones · Inicio: 15/07/2026 · Fin: En curso</small></span></article>
-        <article data-fase="7"><b>7</b><span><strong>7. Ejecución de red</strong><small>No completado · Inicio: Pendiente · Fin: Pendiente</small></span></article>
-        <article data-fase="8"><b>8</b><span><strong>8. Liquidación</strong><small>No completado · Inicio: Pendiente · Fin: Pendiente</small></span></article>
-        <article data-fase="9"><b>9</b><span><strong>9. Monitoreo</strong><small>No completado · Inicio: Pendiente · Fin: Pendiente</small></span></article>
-      </div>
+      <p class="resumen-filtros-trazabilidad" id="resumenFiltrosTrazabilidad" aria-live="polite"></p>
+      <section class="proyectos-trazabilidad" id="proyectosTrazabilidad" aria-label="Fases de los proyectos filtrados"></section>
       <section class="historial-fase">
         <header><h3 id="tituloHistorialFase">Historial · 1. Planificación</h3><small>Toque otra fase para actualizar el detalle</small></header>
         <div class="tabla-modal"><table><thead><tr><th>Fecha de inicio</th><th>Fecha de fin</th><th>Usuario</th><th>Estado anterior</th><th>Nuevo estado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="historialFaseBody"></tbody></table></div>

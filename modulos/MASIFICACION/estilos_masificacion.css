@@ -285,11 +285,18 @@
 .modal-trazabilidad .contenido-trazabilidad{display:grid;align-content:start;gap:14px;padding:20px 24px 28px;overflow:auto}
 .modal-trazabilidad .trazabilidad-expediente,.modal-trazabilidad .auditoria-expediente{display:grid;gap:14px;padding:0;overflow:visible}
 .modal-trazabilidad .auditoria-expediente{padding-top:16px;border-top:1px solid #dbe5ec}
-.trazabilidad-controles{display:grid;grid-template-columns:1.05fr 1.05fr 1fr auto auto;gap:12px;align-items:end;padding:14px;border:1px solid #d7e3ec;border-radius:18px;background:#f7fafc}
+.trazabilidad-controles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:14px;border:1px solid #d7e3ec;border-radius:18px;background:#f7fafc}
 .trazabilidad-controles label{display:grid;gap:7px;color:#65738c;font-size:12px;font-weight:800}
 .trazabilidad-controles select,.trazabilidad-controles input{height:43px;border:1px solid #cad9e6;border-radius:12px;background:#fff;padding:0 12px;color:#1c2b46;font-family:inherit;font-size:13px;font-weight:700;outline:none}
 .trazabilidad-controles button{min-height:43px;border:0;border-radius:12px;background:linear-gradient(135deg,#4e93b7,#57bf79);padding:0 18px;color:#fff;font-weight:800;cursor:pointer}
 .trazabilidad-controles button.secundario{border:1px solid #c8d8e5;background:#fff;color:#334660}
+.resumen-filtros-trazabilidad{margin:0;color:#526980;font-size:12px;font-weight:750}
+.proyectos-trazabilidad{display:grid;gap:14px}
+.proyecto-trazabilidad{display:grid;gap:13px;padding:16px;border:1px solid #d5e2eb;border-radius:16px;background:#fff}
+.proyecto-trazabilidad.seleccionado{border-color:#5aa8cb;box-shadow:0 0 0 3px rgba(83,166,201,.12)}
+.proyecto-trazabilidad>header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.proyecto-trazabilidad h3{margin:3px 0;color:#1b2c49;font-size:15px}.proyecto-trazabilidad small{color:#647893;font-size:10px;font-weight:850;letter-spacing:.06em}.proyecto-trazabilidad p{margin:4px 0 0;color:#647893;font-size:12px}.proyecto-trazabilidad>header>span{padding:6px 9px;border-radius:999px;color:#256b50;background:#e5f5eb;font-size:10px;font-weight:850;white-space:nowrap}
+.fases-proyecto-trazabilidad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fases-proyecto-trazabilidad button{display:grid;grid-template-columns:27px minmax(0,1fr);gap:8px;align-items:center;min-width:0;padding:9px;border:1px solid #d6e1e9;border-radius:10px;color:#334660;background:#f8fbfd;font:inherit;text-align:left;cursor:pointer}.fases-proyecto-trazabilidad button>b{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;color:#698097;background:#e8eff4;font-size:11px}.fases-proyecto-trazabilidad button strong,.fases-proyecto-trazabilidad button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fases-proyecto-trazabilidad button strong{color:#2b3e57;font-size:11px}.fases-proyecto-trazabilidad button small{margin-top:2px;color:#77899d;font-size:10px;font-weight:700}.fases-proyecto-trazabilidad button.completada{border-color:#a8d8bd;background:#f0faf4}.fases-proyecto-trazabilidad button.completada>b{color:#fff;background:#369267}.fases-proyecto-trazabilidad button.actual{border-color:#e7c76b;background:#fffbed}.fases-proyecto-trazabilidad button.actual>b{color:#fff;background:#c98c20}.fases-proyecto-trazabilidad button.activa{outline:3px solid rgba(70,159,202,.18);outline-offset:1px}.proyectos-trazabilidad-vacio{margin:0;padding:20px;border:1px dashed #b7cad8;border-radius:14px;color:#63768f;text-align:center}
 .formulario-expediente{display:grid;gap:14px;padding:18px;border:1px solid #cddce7;border-radius:18px;background:#f8fbfd}
 .formulario-expediente[hidden]{display:none}
 .formulario-expediente>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:0;border:0;background:transparent}
@@ -307,10 +314,10 @@
 @media(max-width:760px){
   .leyenda-beneficiarios-mapa{left:12px;right:12px;justify-content:center;transform:none}
   .modal-trazabilidad .contenido-trazabilidad{padding:14px}
-  .trazabilidad-controles{grid-template-columns:1fr}
+  .trazabilidad-controles,.fases-proyecto-trazabilidad{grid-template-columns:1fr}
   .campos-expediente{grid-template-columns:1fr}.campos-expediente .campo-documento{grid-column:auto}
 }
-@media(min-width:761px) and (max-width:1180px){.trazabilidad-controles{grid-template-columns:repeat(3,1fr)}.trazabilidad-controles button{width:100%}}
+@media(min-width:761px) and (max-width:1180px){.trazabilidad-controles{grid-template-columns:repeat(3,1fr)}.trazabilidad-controles button{width:100%}.fases-proyecto-trazabilidad{grid-template-columns:repeat(2,1fr)}}
 
 /* Crear proyecto */
 .cabecera-modulo{display:grid;gap:12px}.boton-crear-proyecto{width:max-content;padding:0 18px;height:44px;border:0;border-radius:12px;color:#fff;font:inherit;font-size:.72rem;font-weight:850;cursor:pointer;background:linear-gradient(110deg,#438eaf,#57bf79);box-shadow:0 10px 22px rgba(36,84,116,.16);justify-self:start;position:relative;z-index:2}.boton-crear-proyecto:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(36,84,116,.2)}
@@ -2265,3 +2272,11 @@ body .modal-matriz-pap .tabla-matriz-pap-contenedor tbody tr:hover,body .modal-m
 
 /* Penalidades: la columna de componente se mantiene compacta para priorizar el incumplimiento. */
 .tabla-penalidades-proyecto table{min-width:760px!important;table-layout:fixed}.tabla-penalidades-proyecto th:nth-child(1),.tabla-penalidades-proyecto td:nth-child(1){width:17%;min-width:0}.tabla-penalidades-proyecto th:nth-child(2),.tabla-penalidades-proyecto td:nth-child(2){width:44%;min-width:0}.tabla-penalidades-proyecto th:nth-child(3),.tabla-penalidades-proyecto td:nth-child(3){width:24%;min-width:0}.tabla-penalidades-proyecto th:nth-child(4),.tabla-penalidades-proyecto td:nth-child(4){width:15%;min-width:0}.tabla-penalidades-proyecto select,.tabla-penalidades-proyecto input{min-width:0!important}
+
+/* Accesos de informes: restauran el tamaño de tarjeta dentro de la ficha del proyecto. */
+.detalle-proyecto .acciones-informes-proyecto{display:grid!important;grid-template-columns:1fr!important;gap:10px;margin:16px 0 0!important;padding:0!important;border:0!important;background:transparent!important}
+.detalle-proyecto .acciones-informes-proyecto .accion-resumen{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:68px!important;height:auto!important;padding:11px 13px!important;box-sizing:border-box!important;text-align:left!important;border:1px solid #435783!important;border-radius:13px!important;color:var(--mas-texto)!important;background:var(--mas-tarjeta-2)!important}
+.detalle-proyecto .acciones-informes-proyecto .accion-resumen svg{width:24px!important;height:24px!important;color:#69b7d8!important}
+.detalle-proyecto .acciones-informes-proyecto .accion-resumen span{display:grid!important;gap:3px!important;min-width:0}
+.detalle-proyecto .acciones-informes-proyecto .accion-resumen b{font-size:1.35rem!important;font-weight:500!important}
+.detalle-proyecto .acciones-informes-proyecto .accion-resumen:hover{border-color:#69b7d8!important;background:#1b2b50!important}
