@@ -1,0 +1,6 @@
+.panel-menu-interventor .titulo-menu-interventor,
+.panel-menu-interventor [data-menu-informe],
+.panel-menu-interventor [data-menu-ir="informes"] { display: none; }
+
+.navegacion { justify-content: center; }
+.navegacion button { max-width: 150px; }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Supervisión OSINERGMIN móvil | FISE</title>
   <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="solo_nc.css">
 </head>
 <body>
   <section class="pantalla-login" id="pantallaLogin" aria-label="Acceso al aplicativo móvil">
@@ -39,16 +40,16 @@
 
     <div class="contenido-movil">
       <section class="vista activa" id="inicio">
-        <h2>Resumen de informes</h2>
+        <h2>Resumen de No Conformidades</h2>
         <div class="resumen-grid">
-          <article><span>IDT esta semana</span><b id="contadorIdt">0</b></article>
-          <article><span>ISO esta semana</span><b id="contadorIso">0</b></article>
-          <article><span>Borradores</span><b id="contadorBorradores">0</b></article>
+          <article><span>Abiertas</span><b id="kpiNcAbiertas">0</b></article>
+          <article><span>En subsanación</span><b id="kpiNcSubsanacion">0</b></article>
+          <article><span>Cerradas</span><b id="kpiNcCerradas">0</b></article>
         </div>
-        <article class="tarjeta-movil aviso"><h3>Crear informe</h3><p>Elija el formato que necesita registrar.</p><div class="acciones-inicio"><button data-ir="formularios" data-tipo-informe="diario" type="button">Informe diario · IDT</button><button data-ir="formularios" data-tipo-informe="semanal" type="button" class="secundario-inicio">Informe semanal · ISO</button></div></article>
+        <article class="tarjeta-movil aviso"><h3>Control de calidad</h3><p>Consulte y registre las No Conformidades del proyecto.</p><div class="acciones-inicio"><button data-ir="noConformidades" type="button">Ver No Conformidades</button></div></article>
       </section>
 
-      <section class="vista" id="formularios">
+      <section class="vista" id="formularios" hidden>
         <h2>Nuevo informe</h2>
         <div class="selector-formularios selector-informe-movil">
           <label>Proyecto<select id="proyectoReferenciaMovil" aria-label="Proyecto del informe"></select></label>
@@ -63,7 +64,7 @@
         </form>
       </section>
 
-      <section class="vista" id="informes">
+      <section class="vista" id="informes" hidden>
         <p class="eyebrow">HISTORIAL DE OBRA</p><h2>Mis informes</h2>
         <p class="descripcion">Consulte sus borradores e informes enviados.</p>
         <div id="listaInformes" class="lista-informes"></div>
@@ -75,12 +76,9 @@
         <form id="formNoConformidadMovil" class="formulario-movil tarjeta-movil">
           <label>Código NC<input id="codigoNcMovil" readonly></label>
           <label>Proyecto<select id="proyectoNcMovil"></select></label>
+          <label>Contratista responsable de la subsanación<select id="contratistaNcMovil" required></select></label>
           <label>Componente<select id="componenteNcMovil"><option>Redes de distribución</option><option>PSR-GNL</option><option>Tuberías de conexión</option></select></label>
-          <label>Tipo de NC<select id="tipoNcMovil"><option>Incumplimiento técnico</option><option>Seguridad y medio ambiente</option><option>Documental</option></select></label>
-          <label>Ubicación<input id="ubicacionNcMovil" placeholder="Frente, sector o coordenada"></label>
-          <label>Fecha de detección<input id="fechaNcMovil" type="date" required></label>
           <label>Descripción detallada<textarea id="descripcionNcMovil" required placeholder="Describa el hallazgo identificado"></textarea></label>
-          <label>Acción requerida al contratista<textarea id="accionNcMovil" placeholder="Indique la subsanación solicitada"></textarea></label>
           <label>Evidencias<input id="evidenciasNcMovil" type="file" multiple accept="image/*,.pdf"></label>
           <button type="submit">Registrar No Conformidad</button>
         </form>
@@ -99,8 +97,6 @@
 
     <nav class="navegacion" aria-label="Navegación principal">
       <button class="activo" type="button" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
-      <button type="button" data-ir="formularios"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h5M9 12h6M9 16h6"/></svg><span>Informes</span></button>
-      <button type="button" data-ir="informes"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM16 3v4h4M8 12h8M8 16h8"/></svg><span>Mis informes</span></button>
       <button type="button" data-ir="noConformidades"><svg viewBox="0 0 24 24"><path d="M12 3 3 20h18L12 3ZM12 9v4M12 17h.01"/></svg><span>NC</span></button>
       <button type="button" data-ir="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.3-6 8-6s7.3 2 8 6"/></svg><span>Perfil</span></button>
     </nav>

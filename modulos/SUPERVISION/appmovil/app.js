@@ -67,18 +67,21 @@
   function registrarFormulario(estado){const diario=$('tipoInformeMovil').value==='diario',datos=datosActivos(),numero=datos.numero||`${diario?'END-IDT-RED-CU':'ISO-CU-REDES'}-${String(informes.length+1).padStart(3,'0')}`,proyecto=datos.proyecto;informes.unshift({id:numero,tipo:diario?'Informe diario':'Informe semanal',fecha:hoy(),estado,detalle:proyecto});renderInformes();ir('informes');mensaje(estado==='Borrador'?'Informe guardado como borrador.':'Informe enviado a revisión.')}
   function renderInformes(){const diarios=informes.filter(informe=>informe.tipo==='Informe diario').length,semanales=informes.filter(informe=>informe.tipo==='Informe semanal').length,borradores=informes.filter(informe=>informe.estado==='Borrador').length;$('contadorIdt').textContent=diarios;$('contadorIso').textContent=semanales;$('contadorBorradores').textContent=borradores;$('listaInformes').innerHTML=informes.length?informes.map(informe=>`<article class="informe-item"><div><span class="estado ${informe.estado==='Borrador'?'borrador':''}">${informe.estado}</span><h3>${esc(informe.id)}</h3><p>${informe.tipo} · ${informe.fecha}</p><small>${esc(informe.detalle)}</small></div><button type="button" data-descargar="${esc(informe.id)}">Descargar</button></article>`).join(''):`<article class="tarjeta-movil vacio-informes"><h3>No hay informes registrados</h3><p>Los informes que cree aparecerán aquí.</p></article>`}
   function cargarNoConformidadesMovil(){try{const guardadas=JSON.parse(localStorage.getItem(claveNcMovil)||'[]');noConformidadesMovil=Array.isArray(guardadas)?guardadas:[]}catch(_){noConformidadesMovil=[]}}
+  function actualizarResumenNc(){const abiertas=noConformidadesMovil.filter(nc=>(nc.estado||'Abierta')==='Abierta').length,subsanacion=noConformidadesMovil.filter(nc=>nc.estado==='En subsanación').length,cerradas=noConformidadesMovil.filter(nc=>nc.estado==='Cerrada').length;$('kpiNcAbiertas').textContent=abiertas;$('kpiNcSubsanacion').textContent=subsanacion;$('kpiNcCerradas').textContent=cerradas}
+  function actualizarContratistaNc(){const proyectos=proyectosReferencia(datosMasificacion()),proyecto=proyectos.find(item=>item.proyecto===$('proyectoNcMovil')?.value),selector=$('contratistaNcMovil');if(!selector)return;const contratistas=[...new Set([...proyectos.map(item=>item.contratista),'NAGASCO S.A.C.','CONSTRUCTORA ANDINA S.A.C.','GAS NATURAL DEL SUR S.A.C.'].filter(Boolean))];selector.innerHTML=`<option value="">Seleccione el contratista</option>${contratistas.map(contratista=>`<option value="${esc(contratista)}">${esc(contratista)}</option>`).join('')}`;selector.value=proyecto?.contratista||''}
   function renderNoConformidadesMovil(){
+    actualizarResumenNc();
     const proyectos=proyectosReferencia(datosMasificacion()),selector=$('proyectoNcMovil');
     if(selector)selector.innerHTML=proyectos.map(proyecto=>`<option>${esc(proyecto.proyecto)}</option>`).join('');
-    const codigo=$('codigoNcMovil'),fecha=$('fechaNcMovil');
+    actualizarContratistaNc();
+    const codigo=$('codigoNcMovil');
     if(codigo)codigo.value=`NC-${String(noConformidadesMovil.length+1).padStart(3,'0')}`;
-    if(fecha&&!fecha.value)fecha.value=new Date().toISOString().slice(0,10);
     const lista=$('listaNcMovil');
-    if(lista)lista.innerHTML=noConformidadesMovil.length?noConformidadesMovil.map(nc=>`<article class="informe-item"><div><span class="estado borrador">Abierta</span><h3>${esc(nc.codigo)} · ${esc(nc.tipo)}</h3><p>${esc(nc.componente)} · ${esc(nc.fecha.split('-').reverse().join('/'))}</p><small>${esc(nc.descripcion)}</small></div></article>`).join(''):`<article class="tarjeta-movil vacio-informes"><h3>Aún no hay No Conformidades registradas</h3><p>Registre un hallazgo para comunicarlo al contratista.</p></article>`;
+    if(lista)lista.innerHTML=noConformidadesMovil.length?noConformidadesMovil.map(nc=>`<article class="informe-item"><div><span class="estado borrador">Abierta</span><h3>${esc(nc.codigo)}</h3><p>${esc(nc.componente)} · ${esc(nc.contratista||'Contratista por asignar')}</p><small>${esc(nc.descripcion)}</small></div></article>`).join(''):`<article class="tarjeta-movil vacio-informes"><h3>Aún no hay No Conformidades registradas</h3><p>Registre un hallazgo para comunicarlo al contratista.</p></article>`;
   }
   function registrarNoConformidadMovil(evento){
     evento.preventDefault();const form=evento.currentTarget;if(!form.reportValidity())return;
-    noConformidadesMovil.unshift({codigo:$('codigoNcMovil').value,proyecto:$('proyectoNcMovil').value,componente:$('componenteNcMovil').value,tipo:$('tipoNcMovil').value,ubicacion:$('ubicacionNcMovil').value,fecha:$('fechaNcMovil').value,descripcion:$('descripcionNcMovil').value,accion:$('accionNcMovil').value});
+    noConformidadesMovil.unshift({codigo:$('codigoNcMovil').value,proyecto:$('proyectoNcMovil').value,contratista:$('contratistaNcMovil').value,componente:$('componenteNcMovil').value,descripcion:$('descripcionNcMovil').value});
     localStorage.setItem(claveNcMovil,JSON.stringify(noConformidadesMovil));form.reset();renderNoConformidadesMovil();mensaje('No Conformidad registrada y comunicada al contratista.');
   }
   function manejarFotos(archivos,destino='descripcionesFotos'){const lista=$(destino);if(lista)lista.innerHTML=[...archivos].map((archivo,indice)=>`<label>Foto ${indice+1}: ${esc(archivo.name)}<input placeholder="Descripción técnica de la fotografía"></label>`).join('')}
@@ -104,7 +107,8 @@
   $('formularioMovil').addEventListener('change',evento=>{if(evento.target.id==='tipoAvance'){guardarAvanceActual();renderDetalleAvance()}if(evento.target.id==='tipoResumen'){guardarResumenActual();renderDetalleResumen()}if(evento.target.id==='tipoResumenSemanal')renderDetalleResumenSemanal();if(evento.target.id==='tipoAvanceSemanal')renderDetalleAvanceSemanal();if(evento.target.id==='tipoEntregableSemanal')renderDetalleEntregableSemanal();if(evento.target.id==='tipoCompromisoSemanal')renderDetalleCompromisoSemanal();if(evento.target.id==='estadoResumen')guardarResumenActual();if(evento.target.id==='fotosInforme')manejarFotos(evento.target.files);if(evento.target.id==='fotosSemanal')manejarFotos(evento.target.files,'descripcionesFotosSemanal')});
   $('listaInformes').addEventListener('click',evento=>{const boton=evento.target.closest('[data-descargar]');if(boton)mensaje(`Preparando descarga de ${boton.dataset.descargar}.`)});
   $('formNoConformidadMovil').addEventListener('submit',registrarNoConformidadMovil);
+  $('proyectoNcMovil').addEventListener('change',actualizarContratistaNc);
   $('formPerfil').addEventListener('submit',evento=>{evento.preventDefault();mensaje('Datos del perfil guardados.')});
   $('cerrarSesion').addEventListener('click',()=>{$('appContratista').hidden=true;$('pantallaLogin').hidden=false;mensaje('Sesión cerrada.')});
-  cargarNoConformidadesMovil();renderFormularioMovil();renderInformes();renderNoConformidadesMovil();
+  cargarNoConformidadesMovil();renderFormularioMovil();renderNoConformidadesMovil();
 })();

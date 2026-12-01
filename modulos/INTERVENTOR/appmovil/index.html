@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Interventor móvil | FISE</title>
   <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="nc_historial.css">
 </head>
 <body>
   <section class="pantalla-login" id="pantallaLogin" aria-label="Acceso al aplicativo móvil">
@@ -71,20 +72,17 @@
 
       <section class="vista" id="noConformidades">
         <p class="eyebrow">CONTROL DE CALIDAD</p><h2>No Conformidades</h2>
-        <p class="descripcion">Registre hallazgos y comunique la acción requerida al contratista.</p>
+        <p class="descripcion">Registre hallazgos y consulte su historial de atención.</p>
         <form id="formNoConformidadMovil" class="formulario-movil tarjeta-movil">
           <label>Código NC<input id="codigoNcMovil" readonly></label>
           <label>Proyecto<select id="proyectoNcMovil"></select></label>
+          <label>Contratista responsable de la subsanación<select id="contratistaNcMovil" required></select></label>
           <label>Componente<select id="componenteNcMovil"><option>Redes de distribución</option><option>PSR-GNL</option><option>Tuberías de conexión</option></select></label>
-          <label>Tipo de NC<select id="tipoNcMovil"><option>Incumplimiento técnico</option><option>Seguridad y medio ambiente</option><option>Documental</option></select></label>
-          <label>Ubicación<input id="ubicacionNcMovil" placeholder="Frente, sector o coordenada"></label>
-          <label>Fecha de detección<input id="fechaNcMovil" type="date" required></label>
           <label>Descripción detallada<textarea id="descripcionNcMovil" required placeholder="Describa el hallazgo identificado"></textarea></label>
-          <label>Acción requerida al contratista<textarea id="accionNcMovil" placeholder="Indique la subsanación solicitada"></textarea></label>
           <label>Evidencias<input id="evidenciasNcMovil" type="file" multiple accept="image/*,.pdf"></label>
           <button type="submit">Registrar No Conformidad</button>
         </form>
-        <div id="listaNcMovil" class="lista-informes"></div>
+        <details class="mis-nc" open><summary>Mis NC <span>Bandeja de No Conformidades</span></summary><div id="listaNcMovil" class="lista-informes"></div></details>
       </section>
 
       <section class="vista" id="perfil">
